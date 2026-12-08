@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zephyra SMP Link Thumbnail</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:1200px;height:630px;margin:0;overflow:hidden}
+body{font-family:"Plus Jakarta Sans",Arial,sans-serif;color:#eef8ff;background:#07162d}
+.canvas{position:relative;width:1200px;height:630px;overflow:hidden;background:
+radial-gradient(circle at 79% 42%,rgba(65,224,255,.22),transparent 24%),
+linear-gradient(135deg,#07162d 0%,#0a2344 58%,#0c4777 100%)}
+.canvas::before{content:"";position:absolute;inset:0;opacity:.12;background-image:
+linear-gradient(rgba(78,227,255,.7) 1px,transparent 1px),linear-gradient(90deg,rgba(78,227,255,.7) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(90deg,transparent 30%,#000)}
+.blocks{position:absolute;right:-25px;bottom:-28px;width:520px;height:240px;opacity:.34;transform:skewY(-10deg)}
+.blocks i{position:absolute;width:82px;height:82px;border:3px solid rgba(78,227,255,.48);background:rgba(15,76,126,.6);box-shadow:inset -12px -12px 0 rgba(3,16,31,.28)}
+.blocks i:nth-child(1){right:300px;bottom:20px}.blocks i:nth-child(2){right:210px;bottom:20px}.blocks i:nth-child(3){right:120px;bottom:20px}.blocks i:nth-child(4){right:30px;bottom:20px}.blocks i:nth-child(5){right:210px;bottom:110px}.blocks i:nth-child(6){right:120px;bottom:110px}
+.logo-wrap{position:absolute;left:64px;top:112px;width:430px;height:430px;display:grid;place-items:center}
+.logo-wrap::before{content:"";position:absolute;width:390px;height:390px;border-radius:50%;background:radial-gradient(circle,rgba(78,227,255,.28),rgba(78,227,255,.05) 55%,transparent 56%);filter:blur(2px)}
+.logo{position:absolute;width:410px;height:410px;object-fit:contain;filter:drop-shadow(0 24px 28px rgba(2,10,24,.72)) drop-shadow(0 0 24px rgba(78,227,255,.32))}
+.content{position:absolute;left:540px;top:160px;width:590px}
+.eyebrow{display:inline-flex;align-items:center;height:42px;margin-bottom:22px;padding:0 16px;color:#03182b;background:#ffcf5c;border:3px solid #02101f;box-shadow:0 6px 0 #02101f;font-size:18px;font-weight:900;letter-spacing:.5px;text-transform:uppercase}
+.title{margin:0;font-size:82px;line-height:.92;font-weight:900;letter-spacing:-3px;text-shadow:0 8px 0 #020a18}
+.title span{display:block;color:#65ddff}
+.subtitle{max-width:500px;margin:22px 0 0;font-size:23px;line-height:1.45;color:#c3dcec;font-weight:700}
+.status{display:flex;align-items:center;gap:12px;margin-top:28px;color:#eaf9ff;font-size:18px;font-weight:800}
+.status i{width:16px;height:16px;background:#3ee08f;border:3px solid #07162d;box-shadow:0 0 0 3px #3ee08f}
+.corner{position:absolute;right:38px;top:34px;width:42px;height:42px;border-top:5px solid #4ee3ff;border-right:5px solid #4ee3ff}
+@media(max-width:700px){html,body{width:1200px;height:630px}.canvas{transform:none;transform-origin:top left}}
+</style>
+</head>
+<body>
+<main class="canvas">
+<div class="blocks"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="corner"></div>
+<div class="logo-wrap"><img class="logo" src="./zephyra-logo.webp" alt="Zephyra SMP"></div>
+<div class="content">
+<div class="eyebrow">Server Minecraft</div>
+<h1 class="title">ZEPHYRA <span>SMP</span></h1>
+<p class="subtitle">Survival seru, gameplay yang epic, petualangan baru menantimu!</p>
+<div class="status"><i></i><span>Java &amp; Bedrock</span></div>
+</div>
+</main>
+</body>
+</html>

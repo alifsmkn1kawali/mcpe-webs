@@ -1,0 +1,8 @@
+# build / tooling cache
+.wrangler/
+node_modules/
+.DS_Store
+Thumbs.db
+
+# arsip lokal (tidak perlu ikut versi)
+README.zip

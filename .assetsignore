@@ -1,0 +1,11 @@
+# File yang tidak perlu di-upload sebagai asset situs
+README.zip
+README.md
+FIREBASE_SETUP.md
+firebase-firestore.rules
+firebase-storage.rules
+vercel.json
+netlify.toml
+wrangler.jsonc
+.assetsignore
+.wrangler/

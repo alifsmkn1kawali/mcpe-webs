@@ -1,0 +1,10 @@
+# Konfigurasi hosting Netlify (opsional)
+# SPA fallback: semua path diarahkan ke index.html dengan status 200.
+
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

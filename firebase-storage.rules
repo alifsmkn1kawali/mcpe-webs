@@ -1,0 +1,18 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function admin() {
+      return request.auth != null
+        && request.auth.token.email == 'hamdandz100@gmail.com';
+    }
+
+    match /news-images/{uid}/{fileName} {
+      allow read: if true;
+      allow create, update: if admin()
+        && uid == request.auth.uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType == 'image/webp';
+      allow delete: if admin() && uid == request.auth.uid;
+    }
+  }
+}
