@@ -127,13 +127,21 @@ Target terukur: skor Lighthouse mobile Performance naik, dan tidak ada long task
 - Sheet "Lainnya" memakai ulang pola `dialog` + `::backdrop` seperti
   `.comment-modal` / `.admin-modal` (sudah bottom-sheet di HP).
 
-## 5. Keputusan yang menunggu jawabanmu
+## 5. Keputusan (sudah disepakati)
 
-1. **Tab bar**: 5 tab + sheet "Lainnya", atau 6 tab langsung?
-2. **App bar atas**: tetap ada versi minimal (logo + status + avatar/suara), atau benar-benar hilang dan hanya tab bar bawah?
-3. **Tablet (600-899px)**: ikut tampilan mobile, atau tetap header atas seperti sekarang?
-4. **Gesture swipe** antar tab (ala aplikasi): masuk fase 1 atau nanti?
-5. **Gaya visual**: tetap pixel/blocky Minecraft tapi lebih rapi, atau lebih lembut/membulat ala aplikasi modern?
+1. **Tab bar**: 5 tab + sheet "Lainnya" → Beranda, Rank, Join, News, Lainnya.
+2. **App bar atas**: minimal (logo + chip status server + avatar/suara), auto-hide saat scroll.
+3. **Tablet 600-899px**: ikut tampilan mobile (< 900px = app bar + tab bawah).
+4. **Gaya visual**: **tidak mengubah style.** Warna, border, bayangan slab, font, dan ikon
+   yang sekarang dipakai tetap sama. Perubahan hanya posisi/struktur/ukuran sentuh,
+   bukan wajah visual. Tidak ada rounded card baru, tidak ada ganti palet.
+5. **Swipe antar tab**: fase 2, setelah struktur & performa stabil.
+
+### Default yang saya ambil (bisa dikoreksi nanti)
+- Ticker pengumuman: pindah jadi strip tipis tepat di bawah app bar, tidak ikut menempel saat scroll.
+- Splash gate: tampil sekali per sesi, auto-dismiss ±1 detik setelah halaman siap, tetap bisa diketuk untuk lewati.
+- Ikon tab bar: memakai `MONO` yang sudah ada (`data.js:70`), ukuran 22px, label `Pixelify Sans` seperti menu sekarang.
+- Tab aktif: gaya `.act` yang sudah ada (cyan + penanda), tidak membuat gaya baru.
 
 ## 6. Urutan kerja usulan
 
