@@ -1,6 +1,6 @@
 # Rencana Rombak UI/UX Mobile — Zephyra SMP
 
-Status: **Fase A (struktur mobile) selesai** — Fase B (performa) dan C (poles) belum.
+Status: **Fase A (struktur mobile) dan Fase B (performa) selesai** — Fase C (poles) belum.
 Baseline aman: commit `2501c7d` di branch `main` (snapshot sebelum rombak).
 Pekerjaan mobile dilakukan di branch `rombak-mobile`.
 
@@ -97,6 +97,16 @@ Desktop (>= 900px) **tidak berubah**.
 | P2 | Tunda audio warm-up (idle / setelah tab bar tampil) | Tidak tersendat di tap pertama | Rendah |
 | P2 | Kurangi varian font (mis. 400/700/800 saja) | Hemat request font | Rendah |
 | P3 | rAF-throttle semua scroll handler jadi satu | Kurangi kerja per frame | Rendah |
+
+### Hasil Fase B (sudah dikerjakan)
+
+- Firebase + `news.js` dimuat hanya saat halaman News dibuka. Halaman lain hanya memuat `data.js` + `app.js`; dicek di network: 0 request `gstatic`/Firebase dari Beranda.
+- Gate hanya muncul sekali per sesi (flag `sessionStorage`), auto-dismiss 1,5 detik, tombol masuk muncul 0,65 detik. Tidak ada lagi tunggu 8 detik.
+- Efek HP diringankan: partikel tap ±9 (dari 18), ring kedua dihapus di HP, ledakan logo 2 gelombang, blok scroll lebih jarang, DPR canvas dibatasi 1,5, bintang jatuh 6,5 detik.
+- Blur `backdrop-filter` pada dock dihapus khusus < 900px (latar solid, tampilan sama).
+- Logo: AVIF 640px ±32 KB (fallback WebP 560px ±106 KB, dari 190 KB).
+- Audio warm-up dipindah ke `requestIdleCallback` dan hanya 8 suara pertama; sisanya dibuat saat dipakai.
+- Versi aset dinaikkan ke `?v=20261209a` agar cache lama tidak dipakai.
 
 Target terukur: skor Lighthouse mobile Performance naik, dan tidak ada long task > 50ms saat scroll. Baseline akan diambil dulu sebelum perubahan.
 

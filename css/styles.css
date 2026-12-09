@@ -398,6 +398,8 @@ header.min .dock{transform:none}
 .sheet-row[aria-pressed=false] b{color:var(--bad)}
 @media(max-width:899px){
   header .links.menu{display:none}
+  /* blur mahal di HP: ganti latar solid, tampilan sama */
+  .dock{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--panel)}
   header{padding:calc(var(--sat) + 6px) 10px 0}
   .dock{gap:0;padding:6px 8px}
   .dk-top{height:52px;gap:8px}

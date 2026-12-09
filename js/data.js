@@ -40,7 +40,8 @@ const STATS=[['Pilihan rank',RANKS.length],['Anggota tim',STAFF.length],['Platfo
 const ANN=['Zephyra SMP kembali! Main sekarang di {ip}','Gabung Grup dan Saluran WhatsApp untuk kabar rilis','Rank Nova sampai Galaxy bisa dibeli lewat WhatsApp owner','Cek Discord, TikTok, dan YouTube Zephyra SMP'];
 const FEATS=[['Ekonomi','Cari Uang Server dari kerja dan toko pemain.','#ffd37a'],['Crate dan key','Masih disiapkan. Nantikan info selanjutnya di grup WhatsApp.','#c18bff'],['Home dan warp','Simpan banyak home dan pindah cepat ke spawn dan pasar.','#3fe3ff'],['Item custom','Kit, armor, dan efek khusus yang tidak ada di Minecraft biasa.','#ff8fd8'],['Java dan Bedrock','Main bareng teman dari PC maupun HP di dunia yang sama.','#4aa8ff'],['Proteksi area','Claim base supaya aman dari pencuri dan griefer.','#9fb0cc']];
 
-const LURL='/assets/zephyra-logo.webp';
+const LURL='/assets/zephyra-logo.avif';
+const LFALLBACK='/assets/zephyra-logo.webp';
 const BADGE={"galaxy": {"w": 43, "h": 9, "src": "/assets/ranks/badges/galaxy.png"}, "nebula": {"w": 42, "h": 9, "src": "/assets/ranks/badges/nebula.png"}, "celestial": {"w": 57, "h": 9, "src": "/assets/ranks/badges/celestial.png"}, "aether": {"w": 43, "h": 9, "src": "/assets/ranks/badges/aether.png"}, "nova": {"w": 33, "h": 9, "src": "/assets/ranks/badges/nova.png"}, "member": {"w": 44, "h": 9, "src": "/assets/ranks/badges/member.png"}};
 const EMB={"member": "/assets/ranks/emblems/member.png", "nova": "/assets/ranks/emblems/nova.png", "aether": "/assets/ranks/emblems/aether.png", "celestial": "/assets/ranks/emblems/celestial.png", "nebula": "/assets/ranks/emblems/nebula.png", "galaxy": "/assets/ranks/emblems/galaxy.png"};
 /* =============================== */
@@ -87,7 +88,7 @@ $$('.nav').forEach(n=>{
 function av(n){const x=hs(n),hu=x%360,sk=['#c68e6b','#e0ac82','#8d5a3b','#f1c9a5'][x%4],hr=`hsl(${hu} 45% 28%)`,ey=`hsl(${(hu+120)%360} 70% 55%)`;let r='';for(let i=0;i<8;i++)for(let j=0;j<8;j++){let c=i<2?hr:sk;if(i==2&&(j<1||j>6))c=hr;if(i==4&&(j==1||j==6))c='#fff';if(i==4&&(j==2||j==5))c=ey;if(i==6&&j>2&&j<5)c='#6b3a2a';r+=`<rect x="${j}" y="${i}" width="1.03" height="1.03" fill="${c}"/>`}return`<svg viewBox="0 0 8 8" role="img" aria-label="Avatar ${n}">${r}</svg>`}
 
 /* ====== isi halaman ====== */
-$$('.lgi').forEach(i=>i.src=LURL);
+$$('.lgi').forEach(i=>{i.src=LURL;i.addEventListener('error',()=>{if(i.src.includes('.avif'))i.src=LFALLBACK},{once:true})});
 $('#h1').innerHTML=CFG.name.split(' ').map((w,wi,a)=>[...w].map((c,i)=>`<span style="--i:${i+wi*7}">${c}</span>`).join('')).join(' ');
 /* IP hanya boleh patah sebelum titik atau titik dua, tidak di tanda hubung */
 const nb=s=>`<i class="nb">${s}</i>`,ipSeg=()=>CFG.ip.replace(/^([^.]+)(\..+)$/,(m,x,y)=>nb(x)+'<wbr>'+nb(y));
