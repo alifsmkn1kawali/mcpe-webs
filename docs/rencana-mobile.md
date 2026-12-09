@@ -104,9 +104,9 @@ Desktop (>= 900px) **tidak berubah**.
 - Gate hanya muncul sekali per sesi (flag `sessionStorage`), auto-dismiss 1,5 detik, tombol masuk muncul 0,65 detik. Tidak ada lagi tunggu 8 detik.
 - Efek HP diringankan: partikel tap ±9 (dari 18), ring kedua dihapus di HP, ledakan logo 2 gelombang, blok scroll lebih jarang, DPR canvas dibatasi 1,5, bintang jatuh 6,5 detik.
 - Blur `backdrop-filter` pada dock dihapus khusus < 900px (latar solid, tampilan sama).
-- Logo: AVIF 640px ±32 KB (fallback WebP 560px ±106 KB, dari 190 KB).
+- Logo: WebP 560px ±106 KB (dari 190 KB), alpha aman. AVIF sempat dicoba tapi encoder ffmpeg membuang channel transparansi (latar jadi hitam), jadi dibatalkan.
 - Audio warm-up dipindah ke `requestIdleCallback` dan hanya 8 suara pertama; sisanya dibuat saat dipakai.
-- Versi aset dinaikkan ke `?v=20261209a` agar cache lama tidak dipakai.
+- Versi aset dinaikkan (mis. `?v=20261209b`) agar cache lama tidak dipakai.
 
 Target terukur: skor Lighthouse mobile Performance naik, dan tidak ada long task > 50ms saat scroll. Baseline akan diambil dulu sebelum perubahan.
 

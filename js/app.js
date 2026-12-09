@@ -207,11 +207,11 @@ let newsEngine=null;
 function ensureNewsEngine(){
   if(newsEngine)return newsEngine;
   const urls=[
-    '/js/firebase-config.js?v=20261209a',
+    '/js/firebase-config.js?v=20261209b',
     'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
     'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js',
     'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js',
-    '/js/news.js?v=20261209a'
+    '/js/news.js?v=20261209b'
   ];
   newsEngine=urls.reduce((chain,src)=>chain.then(()=>new Promise((ok,fail)=>{
     const s=document.createElement('script');
