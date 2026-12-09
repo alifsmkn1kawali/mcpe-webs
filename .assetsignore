@@ -1,7 +1,10 @@
 # File yang tidak perlu di-upload sebagai asset situs
-README.zip
+.git/
+docs/
+*.zip
 README.md
 FIREBASE_SETUP.md
+DEPLOY.md
 firebase-firestore.rules
 firebase-storage.rules
 vercel.json
