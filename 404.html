@@ -36,6 +36,7 @@
 <header><div class="dock">
 <div class="dk-top">
 <a class="brand" href="/beranda" aria-label="Zephyra SMP, ke beranda"><img class="lgi" alt="" width="63" height="42"></a>
+<button type="button" class="srvchip" id="srvchip" data-s="wait" aria-label="Status server, ketuk untuk lihat detail"><i aria-hidden="true"></i><b id="chipstxt" aria-live="polite">Cek server</b></button>
 <button type="button" class="btn dkip" data-copy="j" aria-label="Salin IP Java"><svg width="18" height="18" viewBox="0 0 10 10" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M3 0h7v7H8V6h1V1H4v1H3zM0 3h7v7H0zm1 1v5h5V4z" fill-rule="evenodd"/></svg><span>Salin IP</span></button>
 <button class="snd" id="snd" type="button" aria-pressed="true">
 <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5z"/><path class="wave" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="mute" d="M7 4h1v1H7zm1 1h1v1H8zm1 1h1v1H9zm1 1h1v1h-1zm0-3h1v1h-1zM9 5h1v1H9zM8 6h1v1H8zM7 7h1v1H7z"/></svg>
@@ -44,6 +45,7 @@
 <nav class="links menu nav" aria-label="Menu utama"></nav>
 </div></header>
 <div class="tick" aria-label="Pengumuman"><div id="tk"></div></div>
+<nav class="tabbar nav" aria-label="Navigasi aplikasi"></nav>
 
 <main>
 <section class="page" data-p="beranda"><div class="wrap">
@@ -141,6 +143,26 @@
   <div class="comment-modal-head"><b id="comment-modal-title">Komentar</b><button type="button" id="comment-modal-close" aria-label="Tutup">×</button></div>
   <div class="comment-modal-list" id="comment-modal-list"></div>
   <form class="comment-modal-form" id="comment-modal-form"><span class="comment-modal-avatar" id="comment-modal-avatar">Z</span><input name="comment" maxlength="500" placeholder="Tambahkan komentar..." required><button type="submit">Posting</button></form>
+</dialog>
+
+<dialog class="more-sheet" id="more-sheet" aria-labelledby="more-title">
+  <div class="sheet-head"><b id="more-title">Lainnya</b><button type="button" class="sheet-x" id="more-close" aria-label="Tutup">×</button></div>
+  <div class="sheet-body">
+    <nav class="sheet-nav nav" id="sheet-nav" aria-label="Halaman lain"></nav>
+    <p class="sheet-label">Alamat server</p>
+    <div class="sheet-copy">
+      <button type="button" class="btn" data-copy="j">Salin IP Java</button>
+      <button type="button" class="btn gold" data-copy="b">Salin IP Bedrock</button>
+      <button type="button" class="btn ghost" data-copy="p">Salin Port</button>
+    </div>
+    <p class="sheet-label">Komunitas</p>
+    <div class="sheet-copy stack">
+      <a class="btn green" data-ln="group" target="_blank" rel="noopener">Grup WhatsApp</a>
+      <a class="btn gold" data-ln="channel" target="_blank" rel="noopener">Saluran WhatsApp</a>
+    </div>
+    <p class="sheet-label">Pengaturan</p>
+    <button type="button" class="sheet-row" id="sheet-sound" aria-pressed="true"><span>Suara</span><b>ON</b></button>
+  </div>
 </dialog>
 
 <!-- Scripts: config -> firebase sdk -> data -> app/ui -> news (urutan penting, semua defer) -->

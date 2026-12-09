@@ -68,9 +68,22 @@ no:['....kkkk....','..kkrrrrkk..','.krrrrrrrrk.','.krwrrrrwrk.','krrwwrrwwrrk','
 function pix(name,cls=''){const m=ART[name],w=Math.max(...m.map(r=>r.length));let o='';m.forEach((r,y)=>[...r].forEach((ch,x)=>{if(COL[ch])o+=`<rect x="${x}" y="${y}" width="1.04" height="1.04" fill="${COL[ch]}"/>`}));return`<svg class="ic ${cls}" viewBox="0 0 ${w} ${m.length}" aria-hidden="true">${o}</svg>`}
 /* ikon menu satu warna */
 const MONO={beranda:['.....#.....','....###....','...#####...','..#######..','.#########.','###########','.##.....##.','.##.###.##.','.##.###.##.','.##.###.##.','.##.###.##.'],fitur:['.....#.....','....###....','....###....','###########','.#########.','..#######..','...#####...','..#######..','..###.###..','.###...###.','.#.......#.'],rank:['...........','.....#.....','#....#....#','##..###..##','###.###.###','###########','###########','###########','...........','###########','###########'],join:['..#########','..#.......#','..#.......#','....#.....#','....##....#','#######...#','....##....#','....#.....#','..#.......#','..#.......#','..#########'],tim:['..###......','.#####.###.','.#####.###.','..###..###.','...........','.#####.....','#######.##.','########.##','########.##','########.##','########.##'],news:['.#########.','.#.......#.','.#.#####.#.','.#.......#.','.#.#####.#.','.#.......#.','.#.#####.#.','.#.......#.','.#.#####.#.','.#.......#.','.#########.'],aturan:['.#########.','.#.......#.','.#.#####.#.','.#.......#.','.#.#####.#.','.#.......#.','.#.####..#.','.#.......#.','.#.......#.','.#########.','...........']};
+MONO.more=['...........','...........','...........','.##..##..##','.##..##..##','...........','...........','...........','...........','...........','...........'];
 const mono=n=>{let o='';MONO[n].forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch=='#')o+=`M${x} ${y}h1v1h-1z`}));return`<svg class="ic" width="22" height="22" viewBox="0 0 11 11" fill="currentColor" aria-hidden="true"><path d="${o}"/></svg>`};
 const MENU=[['beranda','Beranda'],['rank','Rank'],['join','Join'],['tim','Tim'],['news','News'],['aturan','Aturan']];
-$$('.nav').forEach(n=>n.innerHTML=MENU.map(m=>`<a href="/${m[0]}" data-nav>${mono(m[0])}<span>${m[1]}</span></a>`).join(''));
+/* 5 tab bawah khusus mobile + isi sheet "Lainnya" */
+const TABS=[['beranda','Beranda'],['rank','Rank'],['join','Join'],['news','News']];
+const SHEET=[['tim','Tim','Staf di balik server'],['aturan','Aturan','Tata tertib dan FAQ']];
+$$('.nav').forEach(n=>{
+  if(n.classList.contains('tabbar')){
+    n.innerHTML=TABS.map(m=>`<a href="/${m[0]}" data-nav>${mono(m[0])}<span>${m[1]}</span></a>`).join('')
+      +`<button type="button" class="tabmore" id="tabmore" aria-expanded="false" aria-controls="more-sheet" aria-haspopup="dialog">${mono('more')}<span>Lainnya</span></button>`;
+  }else if(n.classList.contains('sheet-nav')){
+    n.innerHTML=SHEET.map(m=>`<a href="/${m[0]}" data-nav>${mono(m[0])}<span><b>${m[1]}</b><small>${m[2]}</small></span></a>`).join('');
+  }else{
+    n.innerHTML=MENU.map(m=>`<a href="/${m[0]}" data-nav>${mono(m[0])}<span>${m[1]}</span></a>`).join('');
+  }
+});
 function av(n){const x=hs(n),hu=x%360,sk=['#c68e6b','#e0ac82','#8d5a3b','#f1c9a5'][x%4],hr=`hsl(${hu} 45% 28%)`,ey=`hsl(${(hu+120)%360} 70% 55%)`;let r='';for(let i=0;i<8;i++)for(let j=0;j<8;j++){let c=i<2?hr:sk;if(i==2&&(j<1||j>6))c=hr;if(i==4&&(j==1||j==6))c='#fff';if(i==4&&(j==2||j==5))c=ey;if(i==6&&j>2&&j<5)c='#6b3a2a';r+=`<rect x="${j}" y="${i}" width="1.03" height="1.03" fill="${c}"/>`}return`<svg viewBox="0 0 8 8" role="img" aria-label="Avatar ${n}">${r}</svg>`}
 
 /* ====== isi halaman ====== */
@@ -137,8 +150,8 @@ $('#fmedia').innerHTML=MEDIA.map(m=>`<a href="${m[5]}" ${luar}>${m[0]}</a>`).joi
 $('#stats').innerHTML=STATS.map(x=>`<div class="stat"><b data-to="${x[1]}">0</b><small>${x[0]}</small></div>`).join('');
 $$('#stats b').forEach(e=>{const to=+e.dataset.to;let t0=null;const f=t=>{t0=t0||t;const k=Math.min((t-t0)/1600,1);e.textContent=fmt(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
 /* ====== status server (data asli, tanpa angka karangan) ====== */
-function setStatus(k,t){$('#srv').dataset.s=k;$('#stxt').textContent=t}
-function checkServer(){const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);fetch('https://api.mcsrvstat.us/3/'+CFG.ip+':'+CFG.port,{signal:c.signal}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(!d||typeof d.online!='boolean')throw 0;if(!d.online)return setStatus('off','Server sedang offline');const n=d.players&&Number.isFinite(d.players.online)?d.players.online:null;setStatus('on',n===null?'Server online':`Online, ${n} pemain`)}).catch(()=>setStatus('na','Status belum bisa dicek')).finally(()=>clearTimeout(to))}
+function setStatus(k,t,n){$('#srv').dataset.s=k;$('#stxt').textContent=t;const c=$('#srvchip');if(c){c.dataset.s=k;const l=$('#chipstxt');if(l)l.textContent=k==='on'?(n==null?'Online':`Online · ${n}`):k==='off'?'Offline':k==='na'?'N/A':'Cek server'}}
+function checkServer(){const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);fetch('https://api.mcsrvstat.us/3/'+CFG.ip+':'+CFG.port,{signal:c.signal}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(!d||typeof d.online!='boolean')throw 0;if(!d.online)return setStatus('off','Server sedang offline');const n=d.players&&Number.isFinite(d.players.online)?d.players.online:null;setStatus('on',n===null?'Server online':`Online, ${n} pemain`,n)}).catch(()=>setStatus('na','Status belum bisa dicek')).finally(()=>clearTimeout(to))}
 checkServer();setInterval(()=>{if(!document.hidden)checkServer()},60000);
 
 /* logo miring mengikuti mouse */

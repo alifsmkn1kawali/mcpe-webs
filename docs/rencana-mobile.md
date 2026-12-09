@@ -1,6 +1,6 @@
 # Rencana Rombak UI/UX Mobile — Zephyra SMP
 
-Status: **diskusi / belum dikerjakan**
+Status: **Fase A (struktur mobile) selesai** — Fase B (performa) dan C (poles) belum.
 Baseline aman: commit `2501c7d` di branch `main` (snapshot sebelum rombak).
 Pekerjaan mobile dilakukan di branch `rombak-mobile`.
 

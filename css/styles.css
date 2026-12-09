@@ -368,3 +368,58 @@ header.min .dock{transform:none}
 }
 @media(max-width:359px){.menu{gap:4px}.menu a{font-size:.62rem}.dkip{padding:0 10px;font-size:.84rem}.dkip svg{display:none}.dock{padding:6px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== shell aplikasi mobile: app bar minimal + tab bar bawah ===== */
+/* Tab bar & chip hanya dipakai di bawah 900px; desktop memakai dock lama. */
+.tabbar{display:none}
+.srvchip{display:none}
+/* sheet "Lainnya" */
+.more-sheet{width:100vw;max-width:100vw;max-height:min(84vh,700px);margin:auto 0 0;padding:0;overflow:hidden;color:var(--text);background:var(--panel);border:2px solid var(--edge);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+.more-sheet::backdrop{background:rgba(2,10,24,.72)}
+.sheet-head{display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;min-height:50px;padding-left:16px;border-bottom:2px solid var(--edge);background:var(--panel2)}
+.sheet-head b{font:800 1.05rem var(--disp)}
+.sheet-x{width:46px;height:46px;color:var(--text);background:transparent;border:0;font-size:1.6rem;line-height:1;cursor:pointer}
+.sheet-body{display:grid;gap:10px;max-height:calc(min(84vh,700px) - 52px);overflow-y:auto;padding:14px 16px calc(18px + var(--sab));-webkit-overflow-scrolling:touch}
+.sheet-label{margin:6px 0 0;font:700 .72rem var(--px);letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.sheet-nav{display:grid;gap:8px}
+.sheet-nav a{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 12px;text-decoration:none;color:var(--text);background:var(--bg2);border:2px solid var(--edge)}
+.sheet-nav a .ic{width:26px;height:26px;color:var(--cy);flex:none}
+.sheet-nav a span{display:grid;line-height:1.25}
+.sheet-nav a b{font:800 .95rem var(--disp)}
+.sheet-nav a small{font-size:.74rem;color:var(--mut)}
+.sheet-nav a.act{border-color:var(--gold);background:color-mix(in srgb,var(--cy) 16%,var(--bg2))}
+.sheet-copy{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sheet-copy .btn{min-height:44px;padding:8px 10px;font-size:.85rem}
+.sheet-copy .btn:first-child{grid-column:1/-1}
+.sheet-copy.stack{grid-template-columns:1fr}
+.sheet-copy.stack .btn:first-child{grid-column:auto}
+.sheet-row{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:10px 14px;color:var(--text);background:var(--bg2);border:2px solid var(--edge);font:800 .92rem var(--disp);cursor:pointer}
+.sheet-row b{color:var(--ok)}
+.sheet-row[aria-pressed=false] b{color:var(--bad)}
+@media(max-width:899px){
+  header .links.menu{display:none}
+  header{padding:calc(var(--sat) + 6px) 10px 0}
+  .dock{gap:0;padding:6px 8px}
+  .dk-top{height:52px;gap:8px}
+  .brand{margin-right:0}
+  .dkip{display:none}
+  .srvchip{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-width:0;height:44px;padding:0 10px;color:var(--mut);background:var(--bg2);border:2px solid var(--edge);font:700 .8rem var(--disp);white-space:nowrap;cursor:pointer}
+  .srvchip i{width:8px;height:8px;flex:none;background:var(--gold)}
+  .srvchip b{overflow:hidden;text-overflow:ellipsis;font-weight:800}
+  .srvchip[data-s=on] i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  .srvchip[data-s=off] i,.srvchip[data-s=na] i{background:var(--bad)}
+  header.min .dock{transform:translateY(calc(-100% - 12px));pointer-events:none}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0 4px calc(4px + var(--sab));background:var(--panel);border-top:2px solid var(--edge);box-shadow:inset 0 2px 0 var(--hi),0 -8px 24px rgba(0,0,0,.28)}
+  .tabbar a,.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;padding:9px 2px 6px;color:var(--mut);background:transparent;border:0;font:600 .66rem/1 var(--px);letter-spacing:-.01em;text-decoration:none;cursor:pointer}
+  .tabbar .ic{width:22px;height:22px}
+  .tabbar .act{color:var(--cy)}
+  .tabbar .act::before{content:"";position:absolute;top:0;left:50%;translate:-50% 0;width:26px;height:4px;background:var(--cy);box-shadow:0 0 10px var(--cy)}
+  .tabbar .act .ic{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--cy) 70%,transparent))}
+  .tabbar a:active,.tabbar button:active{transform:translateY(1px)}
+  .tabbar button[aria-expanded=true]{color:var(--cy)}
+  .tick{margin-top:8px}
+  .page{animation:appin .26s cubic-bezier(.22,.9,.3,1)}
+  #rpanel{scroll-margin-top:calc(var(--sat) + 104px)}
+  .toast{top:calc(var(--sat) + 104px)}
+}
+@keyframes appin{from{opacity:0;transform:translateX(12px)}}
