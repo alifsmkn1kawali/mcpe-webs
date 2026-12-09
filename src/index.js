@@ -1,9 +1,8 @@
-// Cloudflare Worker: inject Open Graph tags for social crawlers on /news/:id
-// and proxy base64 post images so WhatsApp/FB can preview them.
+// Cloudflare Worker: serve SPA but inject per-post Open Graph tags for /news/:id
+// so WhatsApp/FB/Telegram previews show the shared post (title, desc, image).
 const API_KEY = 'AIzaSyAbJ1uagwTEquR7hVVL2iOvsrMb2BeDhbc';
 const PROJECT = 'minecraft-80bb0';
 const DEFAULT_OG = '/assets/og-image.jpg';
-const BOT_RE = /whatsapp|facebookexternalhit|twitterbot|slackbot|telegrambot|discordbot|linkedinbot|googlebot|bingbot|crawler|spider|preview/i;
 
 export default {
   async fetch(request, env) {
@@ -27,40 +26,39 @@ export default {
 
     const postMatch = url.pathname.match(/^\/news\/([^/?#]+)/);
     if (postMatch) {
-      const ua = request.headers.get('user-agent') || '';
-      if (BOT_RE.test(ua)) {
-        const id = decodeURIComponent(postMatch[1]);
-        const post = await fetchPost(id);
-        const title = post?.title || 'Zephyra SMP';
-        let body = (post?.body || '').slice(0, 200);
-        if (post?.postType === 'poll' && Array.isArray(post.pollOptions) && post.pollOptions.length) {
+      const id = decodeURIComponent(postMatch[1]);
+      const post = await fetchPost(id);
+      // Fetch the SPA shell
+      const assetRes = await env.ASSETS.fetch(new Request(origin + '/index.html', request));
+      let html = await assetRes.text();
+      if (post && post.title) {
+        const title = post.title;
+        let body = (post.body || '').slice(0, 200);
+        if (post.postType === 'poll' && Array.isArray(post.pollOptions) && post.pollOptions.length) {
           const opts = post.pollOptions.map((o, i) => `${i + 1}. ${o}`).join(' | ');
-          body = (body ? body + ' — ' : '') + 'Voting: ' + opts;
-          body = body.slice(0, 200);
+          body = ((body ? body + ' - ' : '') + 'Voting: ' + opts).slice(0, 200);
         }
         let ogImage = origin + DEFAULT_OG;
-        if (post?.imageUrl) ogImage = post.imageUrl;
-        else if (post?.imageData) ogImage = origin + '/og-image/' + encodeURIComponent(id);
-        const html = `<!doctype html><html lang="id"><head>
-<meta charset="utf-8">
-<title>${esc(title)} &middot; Zephyra SMP</title>
-<meta name="description" content="${esc(body)}">
-<meta property="og:type" content="article">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(body)}">
-<meta property="og:url" content="${esc(url.href)}">
-<meta property="og:image" content="${esc(ogImage)}">
-<meta property="og:site_name" content="Zephyra SMP">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${esc(title)}">
-<meta name="twitter:description" content="${esc(body)}">
-<meta name="twitter:image" content="${esc(ogImage)}">
-</head><body><h1>${esc(title)}</h1><p>${esc(body)}</p></body></html>`;
-        return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+        if (post.imageUrl) ogImage = post.imageUrl;
+        else if (post.imageData) ogImage = origin + '/og-image/' + encodeURIComponent(id);
+
+        html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} &middot; Zephyra SMP</title>`);
+        html = html.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(body)}">`);
+        html = html.replace(/<meta property="og:type" content="[^"]*">/, `<meta property="og:type" content="article">`);
+        html = html.replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(title)}">`);
+        html = html.replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(body)}">`);
+        html = html.replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${esc(url.href)}">`);
+        html = html.replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${esc(ogImage)}">`);
+        html = html.replace(/<meta property="og:image:secure_url" content="[^"]*">/, `<meta property="og:image:secure_url" content="${esc(ogImage)}">`);
+        html = html.replace(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${esc(title)}">`);
+        html = html.replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${esc(body)}">`);
+        html = html.replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${esc(ogImage)}">`);
       }
+      return new Response(html, {
+        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' }
+      });
     }
 
-    // Default: serve static assets (SPA fallback handled by assets config)
     return env.ASSETS.fetch(request);
   }
 };
