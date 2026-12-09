@@ -61,7 +61,7 @@ await fbDb.collection('news').add({title,body,postType,imageData,imageFormat,pol
 function togglePostFields(){const type=document.querySelector('[name="post-type"]:checked')?.value||'text';$('#image-url-field').hidden=type!=='image';$('#poll-fields').hidden=type!=='poll'}
 
 async function copyText(text){try{await navigator.clipboard.writeText(text);toast('Link disalin')}catch(e){const i=document.createElement('textarea');i.value=text;i.style.cssText='position:fixed;opacity:0';document.body.appendChild(i);i.select();document.execCommand('copy');i.remove();toast('Link disalin')}}
-async function sharePost(postId){const url=new URL('/news/'+encodeURIComponent(postId),'https://zephyra.ofcwebs.my.id');url.searchParams.set('v','20261206h');await copyText(url.href)}
+async function sharePost(postId){const base=/^https?:$/.test(location.protocol)?location.origin:'https://zephyra.ofcwebs.my.id';const url=new URL('/news/'+encodeURIComponent(postId),base);await copyText(url.href)}
 
 async function submitComment(postId,form){
 if(!currentUser){toast('Login dulu untuk berkomentar');return}
@@ -151,14 +151,49 @@ document.addEventListener('click', (e) => {
   const postId = btn.getAttribute('data-delete-post');
   if (postId) deletePost(postId);
 });
+/* ====== Kartu postingan + sorotan link share ====== */
+const NEWS_DEFAULT_TITLE=document.title||'Zephyra SMP';
+function newsCardHtml(doc){const post=doc.data(),postType=['text','announcement','image','poll'].includes(post.postType)?post.postType:'text',date=toDate(post.createdAt).toLocaleString('id-ID'),kindLabel={text:'Berita',announcement:'Pengumuman',image:'Gambar',poll:'Voting'}[postType];const image=postType==='image'&&(post.imageData||post.imageUrl)?`<img class="news-image" src="${escapeHtml(post.imageData||post.imageUrl)}" alt="${escapeHtml(post.title||'Gambar news')}">`:'';return `<article class="news-item social-post slab post-${postType}" data-post-id="${escapeHtml(doc.id)}" id="post-${escapeHtml(doc.id)}"><header class="social-post-head"><span class="post-avatar">${escapeHtml((post.author||'Z').slice(0,1).toUpperCase())}</span><div><b>${escapeHtml(post.author||'Zephyra SMP')}</b><small>${escapeHtml(date)} · ${kindLabel}</small></div>${isAdmin()?`<button type="button" class="delete-post" data-delete-post="${escapeHtml(doc.id)}" aria-label="Hapus postingan" title="Hapus postingan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5"/></svg><span>Hapus</span></button>`:''}</header>${image}<div class="social-post-body"><h3>${escapeHtml(post.title)}</h3><p>${escapeHtml(post.body).replace(/\n/g,'<br>')}</p>${postType==='poll'?'<div class="poll-options" aria-label="Pilihan voting"></div>':''}</div><div class="ig-action-bar"><button type="button" data-open-comments aria-label="Buka komentar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.8 8.5 9.7 9.7 0 0 1-3.5-.7L3 21l1.7-5.1A8.2 8.2 0 0 1 3.5 12a8.5 8.5 0 0 1 8.5-8.5 8.5 8.5 0 0 1 8.5 8z"/></svg><span>Komentar</span></button><button type="button" data-share-post aria-label="Salin link postingan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12 16 4m-5 0h5v5M9 7H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg><span>Bagikan</span></button>${isAdmin()?`<button type="button" class="delete-post action-delete" data-delete-post="${escapeHtml(doc.id)}" aria-label="Hapus postingan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5"/></svg><span>Hapus</span></button>`:''}</div></article>`}
+
+function newsFocusIdFromUrl(){
+if(typeof newsFocusId==='function')return newsFocusId();
+const match=(location.pathname||'').match(/\/news\/([^/?#]+)/)||(location.hash||'').match(/^#\/?news\/([^/?#]+)/);
+let id=(match&&match[1])||new URLSearchParams(location.search).get('post')||'';
+try{id=decodeURIComponent(id)}catch(error){}
+return String(id||'').trim();
+}
+
+function setNewsTitle(post){document.title=post&&post.title?post.title+' · Zephyra SMP':NEWS_DEFAULT_TITLE}
+function resetNewsTitle(){document.title=NEWS_DEFAULT_TITLE}
+
+function bindNewsCards(postMap){
+$$('.news-item[data-post-id]').forEach(card=>{const postId=card.dataset.postId,post=postMap.get(postId)||{};card.__post=post;bindCommentActions(postId,card);/* delete di-handle via event delegation */renderComments(postId,card);if(post.postType==='poll')renderPoll(postId,card).catch(()=>{})});
+}
+
+function highlightSharedPost(postId,postMap,host){
+const card=document.querySelector('#post-'+CSS.escape(postId));
+if(!card)return;
+card.classList.add('is-target');
+const post=postMap.get(postId);if(post)setNewsTitle(post);
+let calls=0;
+const align=()=>{if(calls++>2||!card.isConnected)return;card.scrollIntoView({behavior:calls===1?'smooth':'auto',block:'start'})};
+requestAnimationFrame(align);
+const images=[...host.querySelectorAll('img')];
+Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true})}))).then(()=>setTimeout(align,80));
+setTimeout(align,800);
+}
+
 async function loadNews(){
-if(!initFirebase())return;if(newsSubscription)newsSubscription();
-const host=$('#public-news');
+if(!initFirebase())return;if(newsSubscription){newsSubscription();newsSubscription=null}
+const host=$('#public-news');if(!host)return;
+setNewsTitle(null);
 newsSubscription=fbDb.collection('news').orderBy('createdAt','desc').onSnapshot(snapshot=>{
 if(snapshot.empty){host.innerHTML='<p class="empty-news">Belum ada news.</p>';return}
-host.innerHTML=snapshot.docs.map(doc=>{const post=doc.data(),postType=['text','announcement','image','poll'].includes(post.postType)?post.postType:'text',date=toDate(post.createdAt).toLocaleString('id-ID'),kindLabel={text:'Berita',announcement:'Pengumuman',image:'Gambar',poll:'Voting'}[postType];const image=postType==='image'&&(post.imageData||post.imageUrl)?`<img class="news-image" src="${escapeHtml(post.imageData||post.imageUrl)}" alt="${escapeHtml(post.title||'Gambar news')}">`:'';return `<article class="news-item social-post slab post-${postType}" data-post-id="${escapeHtml(doc.id)}" id="post-${escapeHtml(doc.id)}"><header class="social-post-head"><span class="post-avatar">${escapeHtml((post.author||'Z').slice(0,1).toUpperCase())}</span><div><b>${escapeHtml(post.author||'Zephyra SMP')}</b><small>${escapeHtml(date)} · ${kindLabel}</small></div>${isAdmin()?`<button type="button" class="delete-post" data-delete-post="${escapeHtml(doc.id)}" aria-label="Hapus postingan" title="Hapus postingan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5"/></svg><span>Hapus</span></button>`:''}</header>${image}<div class="social-post-body"><h3>${escapeHtml(post.title)}</h3><p>${escapeHtml(post.body).replace(/\n/g,'<br>')}</p>${postType==='poll'?'<div class="poll-options" aria-label="Pilihan voting"></div>':''}</div><div class="ig-action-bar"><button type="button" data-open-comments aria-label="Buka komentar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.8 8.5 9.7 9.7 0 0 1-3.5-.7L3 21l1.7-5.1A8.2 8.2 0 0 1 3.5 12a8.5 8.5 0 0 1 8.5-8.5 8.5 8.5 0 0 1 8.5 8z"/></svg><span>Komentar</span></button><button type="button" data-share-post aria-label="Salin link postingan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12 16 4m-5 0h5v5M9 7H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg><span>Bagikan</span></button>${isAdmin()?`<button type="button" class="delete-post action-delete" data-delete-post="${escapeHtml(doc.id)}" aria-label="Hapus postingan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5"/></svg><span>Hapus</span></button>`:''}</div></article>`}).join('');
-$$('.news-item[data-post-id]').forEach(card=>{const postId=card.dataset.postId,post=snapshot.docs.find(d=>d.id===postId)?.data()||{};card.__post=post;bindCommentActions(postId,card);/* delete di-handle via event delegation */renderComments(postId,card);if(post.postType==='poll')renderPoll(postId,card).catch(()=>{})});
-const hash=location.hash.match(/^#news\/([^/]+)/);const pathMatch=location.pathname.match(/\/news\/([^/]+)/);const postId=(hash&&hash[1])||(pathMatch&&pathMatch[1])||new URLSearchParams(location.search).get('post');if(postId){const target=document.querySelector('#post-'+CSS.escape(decodeURIComponent(postId)));if(target)setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),300)}
+host.innerHTML=snapshot.docs.map(newsCardHtml).join('');
+const postMap=new Map(snapshot.docs.map(d=>[d.id,d.data()]));
+bindNewsCards(postMap);
+const focusId=newsFocusIdFromUrl();
+if(focusId)highlightSharedPost(focusId,postMap,host);
 },async error=>{if(await recoverFirestoreState(error))return;host.innerHTML='<p class="empty-news">News gagal dimuat: '+escapeHtml(error.message)+'</p>'});
 }
 

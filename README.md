@@ -52,7 +52,7 @@ Fitur aktif:
 - Poll dengan vote per akun Google
 - Komentar dan reply untuk pengguna login
 - Guest tetap dapat membaca
-- Tombol Bagikan untuk link postingan `/news/POST_ID`
+- Tombol Bagikan untuk link postingan `/news/POST_ID` (langsung menyorot postingan yang dibagikan dengan outline putih bercahaya)
 - News dan admin diatur lewat Firestore Rules
 
 ## Deployment
