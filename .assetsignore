@@ -1,6 +1,8 @@
 # File yang tidak perlu di-upload sebagai asset situs
 .git/
 docs/
+src/
+node_modules/
 *.zip
 README.md
 FIREBASE_SETUP.md
