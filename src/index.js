@@ -32,7 +32,12 @@ export default {
         const id = decodeURIComponent(postMatch[1]);
         const post = await fetchPost(id);
         const title = post?.title || 'Zephyra SMP';
-        const body = (post?.body || '').slice(0, 200);
+        let body = (post?.body || '').slice(0, 200);
+        if (post?.postType === 'poll' && Array.isArray(post.pollOptions) && post.pollOptions.length) {
+          const opts = post.pollOptions.map((o, i) => `${i + 1}. ${o}`).join(' | ');
+          body = (body ? body + ' — ' : '') + 'Voting: ' + opts;
+          body = body.slice(0, 200);
+        }
         let ogImage = origin + DEFAULT_OG;
         if (post?.imageUrl) ogImage = post.imageUrl;
         else if (post?.imageData) ogImage = origin + '/og-image/' + encodeURIComponent(id);
@@ -67,12 +72,15 @@ async function fetchPost(id) {
     const data = await res.json();
     const f = data.fields || {};
     const get = (k) => f[k]?.stringValue ?? '';
+    const pollOptions = (f.pollOptions?.arrayValue?.values || []).map(v => v.stringValue).filter(Boolean);
     return {
       title: get('title'),
       body: get('body'),
       imageData: get('imageData'),
       imageFormat: get('imageFormat'),
-      imageUrl: get('imageUrl')
+      imageUrl: get('imageUrl'),
+      postType: get('postType'),
+      pollOptions
     };
   } catch (e) {
     return null;
