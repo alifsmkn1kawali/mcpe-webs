@@ -1,6 +1,6 @@
 # Rencana Rombak UI/UX Mobile — Zephyra SMP
 
-Status: **Fase A (struktur mobile) dan Fase B (performa) selesai** — Fase C (poles) belum.
+Status: **Fase A (struktur), B (performa), dan C (poles per halaman) selesai.**
 Baseline aman: commit `2501c7d` di branch `main` (snapshot sebelum rombak).
 Pekerjaan mobile dilakukan di branch `rombak-mobile`.
 
@@ -107,6 +107,16 @@ Desktop (>= 900px) **tidak berubah**.
 - Logo: WebP 560px ±106 KB (dari 190 KB), alpha aman. AVIF sempat dicoba tapi encoder ffmpeg membuang channel transparansi (latar jadi hitam), jadi dibatalkan.
 - Audio warm-up dipindah ke `requestIdleCallback` dan hanya 8 suara pertama; sisanya dibuat saat dipakai.
 - Versi aset dinaikkan (mis. `?v=20261209b`) agar cache lama tidak dipakai.
+
+### Hasil Fase C (poles per halaman)
+
+Diaudit di 360, 390, dan 430 px, semua halaman: Beranda, Rank, Join, Tim, News, Aturan, sheet, modal admin, dan modal komentar. Tidak ada overflow horizontal di ketiga lebar.
+
+- Target sentuh dinaikkan ke minimal 44px: segmented Java/Bedrock, tombol Login/Admin, aksi Komentar/Bagikan, pilihan jenis postingan, input komentar, dan link di footer.
+- Footer 360px: IP Bedrock dan Port tidak lagi berdesakan; di bawah 390px keduanya ditumpuk satu kolom supaya alamat tetap satu baris.
+- Judul post News di HP memakai ukuran 1.18rem (sebelumnya ada typo selector `.social-post-body` yang membuat aturan mobile tidak pernah aktif).
+- Modal admin dan modal komentar diuji di 390px/360px: jenis postingan 2x2, tombol publikasi terlihat, input komentar 44px.
+- Rank tetap memakai strip tab yang bisa digeser ke samping (memang disengaja).
 
 Target terukur: skor Lighthouse mobile Performance naik, dan tidak ada long task > 50ms saat scroll. Baseline akan diambil dulu sebelum perubahan.
 
