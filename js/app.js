@@ -311,3 +311,37 @@ history.scrollRestoration='manual';
 /* ====== boot ====== */
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startApp,{once:true});
 else startApp();
+
+/* ====== muat pengaturan server dari Firestore (IP/port/status) ====== */
+const SITE_SETTINGS_URL='https://firestore.googleapis.com/v1/projects/minecraft-80bb0/databases/(default)/documents/settings/site?key=AIzaSyAbJ1uagwTEquR7hVVL2iOvsrMb2BeDhbc';
+async function loadSiteSettings(){
+  try{
+    const r=await fetch(SITE_SETTINGS_URL);
+    if(!r.ok)return;
+    const d=await r.json(),f=d.fields||{};
+    const get=k=>f[k]?.stringValue??'';
+    const num=k=>{const v=f[k]?.integerValue??f[k]?.doubleValue;return v!=null?Number(v):NaN};
+    const ip=get('ip')||CFG.ip;
+    const port=Number.isFinite(num('port'))?num('port'):(+get('port')||CFG.port);
+    const bport=Number.isFinite(num('bport'))?num('bport'):(+get('bport')||CFG.bport);
+    const ver=get('ver')||CFG.ver;
+    const mc=get('mc')||CFG.mc;
+    const mode=get('statusMode')||'auto';
+    CFG.ip=ip;CFG.port=port;CFG.bport=bport;CFG.ver=ver;CFG.mc=mc;
+    const nb=s=>`<i class="nb">${s}</i>`,ipSeg=()=>CFG.ip.replace(/^([^.]+)(\..+)$/,(m,x,y)=>nb(x)+'<wbr>'+nb(y));
+    const set=(s,h)=>{const e=document.querySelector(s);if(e)e.innerHTML=h};
+    set('#ip',ipSeg());set('#jip',ipSeg()+'<wbr>'+nb(':'+CFG.port));
+    const pe=document.querySelector('#port');if(pe)pe.textContent=CFG.port;
+    set('#fjip',ipSeg()+'<wbr>'+nb(':'+CFG.port));
+    set('#fbip',ipSeg());
+    const be=document.querySelector('#fbport');if(be)be.textContent=CFG.bport;
+    const me=document.querySelector('#mc');if(me)me.textContent=CFG.mc;
+    const ve=document.querySelector('#ver');if(ve)ve.textContent=CFG.ver;
+    const tk=document.querySelector('#tk');if(tk)tk.innerHTML=(a=>a+a+a+a)(ANN.map(t=>`<span>${t.replace('{ip}',CFG.ip)}</span>`).join(''));
+    const steps=document.querySelector('#steps');if(steps)steps.innerHTML=JOIN.map((j,i)=>`<div class="step slab" data-step="${i}" ${i?'hidden':''}><h3>${pix(i?'devices':'server')}${j[0]}</h3><ol>${j[1].map(t=>`<li>${t.replace('{ip}:{port}.',`<code class="full" data-copy="j"><span>${CFG.ip}</span><wbr><span>:${CFG.port}</span></code>`).replace('{ip}',`<code data-copy="b">${CFG.ip}</code>`).replace('{port}',`<code data-copy="p">${CFG.bport}</code>`)}</li>`).join('')}</ol></div>`).join(''));
+    if(mode==='on')setStatus('on','Server online (manual)');
+    else if(mode==='off')setStatus('off','Server sedang offline (manual)');
+    else if(typeof checkServer==='function')checkServer();
+  }catch(e){}
+}
+setTimeout(loadSiteSettings,0);

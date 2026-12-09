@@ -199,13 +199,38 @@ if(focusId)highlightSharedPost(focusId,postMap,host);
 
 function updateAuthUI(user){currentUser=user||null;const login=$('#auth-login'),logout=$('#auth-logout'),name=$('#auth-name'),status=$('#auth-status'),adminButton=$('#open-admin-panel');if(login)login.hidden=Boolean(user);if(logout)logout.hidden=!user;if(adminButton)adminButton.hidden=!isAdmin();if(name)name.innerHTML=user?(authAvatar(user)+' '+escapeHtml(user.displayName||user.email)):'Guest';if(status)status.textContent=user?'Kamu bisa berkomentar dan membalas.':'Kamu bisa baca semua news dan komentar.';if($('#public-news'))loadNews()}
 
+async function loadServerSettingsIntoForm(){
+  if(!initFirebase())return;
+  try{
+    const snap=await fbDb.collection('settings').doc('site').get();
+    const d=snap.exists?snap.data():{};
+    if($('#cfg-ip'))$('#cfg-ip').value=d.ip||CFG.ip;
+    if($('#cfg-port'))$('#cfg-port').value=d.port||CFG.port;
+    if($('#cfg-bport'))$('#cfg-bport').value=d.bport||CFG.bport;
+    if($('#cfg-mc'))$('#cfg-mc').value=d.mc||CFG.mc;
+    if($('#cfg-ver'))$('#cfg-ver').value=d.ver||CFG.ver;
+    if($('#cfg-status'))$('#cfg-status').value=d.statusMode||'auto';
+  }catch(e){}
+}
+async function saveServerSettings(event){
+  event.preventDefault();
+  if(!isAdmin()){toast('Bukan admin');return}
+  if(!initFirebase())return;
+  const data={ip:$('#cfg-ip').value.trim(),port:Number($('#cfg-port').value),bport:Number($('#cfg-bport').value),mc:$('#cfg-mc').value.trim(),ver:$('#cfg-ver').value.trim(),statusMode:$('#cfg-status').value};
+  try{
+    await fbDb.collection('settings').doc('site').set(data,{merge:true});
+    toast('Pengaturan server disimpan');
+    if($('#server-status'))$('#server-status').textContent='Tersimpan. Muat ulang halaman untuk menerapkan.';
+  }catch(e){toast('Gagal menyimpan: '+(e.message||e));if($('#server-status'))$('#server-status').textContent='Gagal: '+(e.message||e)}
+}
 if($('#news-form'))$('#news-form').addEventListener('submit',submitNews);
+$('#server-form')?.addEventListener('submit',saveServerSettings);
 $('#news-image-file')?.addEventListener('change',event=>{const file=event.target.files?.[0];if(file)prepareNewsImage(file)});
 $('#comment-modal-close')?.addEventListener('click',()=>$('#comment-modal').close());
 $('#comment-modal-form')?.addEventListener('submit',async e=>{e.preventDefault();if(!currentUser){toast('Login dulu untuk berkomentar');return}if(!activeCommentPostId)return;const input=e.currentTarget.querySelector('[name="comment"]'),text=input.value.trim();if(!text)return;await fbDb.collection('news').doc(activeCommentPostId).collection('comments').add({text,name:currentUser.displayName||currentUser.email,photoURL:currentUser.photoURL||'',uid:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});input.value='';await renderCommentModal(activeCommentPostId)});
 document.querySelectorAll('[name="post-type"]').forEach(radio=>radio.onchange=togglePostFields);
 $('#add-poll-option')?.addEventListener('click',()=>{const box=$('#poll-options'),count=box.querySelectorAll('input').length;if(count>=6)return toast('Maksimal 6 opsi voting');const input=document.createElement('input');input.type='text';input.maxLength=80;input.placeholder=`Opsi ${count+1}`;box.appendChild(input)});
-$('#open-admin-panel')?.addEventListener('click',()=>{if(isAdmin())$('#admin-modal').showModal()});
+$('#open-admin-panel')?.addEventListener('click',()=>{if(isAdmin()){$('#admin-modal').showModal();loadServerSettingsIntoForm()}});
 $('#admin-modal-close')?.addEventListener('click',()=>$('#admin-modal').close());
 if($('#auth-login'))$('#auth-login').onclick=loginFirebase;
 if($('#auth-logout'))$('#auth-logout').onclick=logoutFirebase;
