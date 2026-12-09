@@ -11,6 +11,7 @@ Website statis/native. Tidak ada proses build atau package yang wajib dipasang u
 - `js/data.js`: data konten (rank, tim, aturan, FAQ, link, copy)
 - `js/app.js`: UI, efek, render halaman, router
 - `js/news.js`: Firebase auth/news/komentar/voting + aksi hapus admin
+- `DEPLOY.md`: tutorial deploy & update
 - `wrangler.jsonc`: konfigurasi deploy Cloudflare Workers (static assets + SPA fallback)
 - `netlify.toml`: SPA fallback untuk hosting Netlify
 - `404.html`: fallback path routing untuk GitHub Pages
@@ -57,9 +58,9 @@ Fitur aktif:
 
 ## Deployment
 
-Upload isi folder atau ZIP statis ke Netlify, GitHub Pages, atau hosting statis apa pun.
+Lihat [DEPLOY.md](DEPLOY.md) untuk tutorial lengkap (Cloudflare Workers, Netlify, Vercel, GitHub Pages, rollback).
 
-Gunakan [Zephyra-Firebase-Deploy.zip](Zephyra-Firebase-Deploy.zip) untuk deploy.
+Upload isi folder atau ZIP statis ke hosting apa pun. Jangan pakai `README.zip`/arsip lama yang isinya versi sebelum perubahan struktur.
 
 ## Link Thumbnail / Open Graph
 
