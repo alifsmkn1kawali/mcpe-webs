@@ -10,4 +10,4 @@ window.ZEPHYRA_FIREBASE_CONFIG={
 };
 
 // Masukkan email Google admin yang boleh membuat dan menghapus news.
-window.ZEPHYRA_ADMIN_EMAILS=['hamdandz100@gmail.com'];
+window.ZEPHYRA_ADMIN_EMAILS=['hamdandz100@gmail.com','putraadi980k@gmail.com'];
