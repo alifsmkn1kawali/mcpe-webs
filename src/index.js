@@ -38,7 +38,7 @@ export default {
         else if (post?.imageData) ogImage = origin + '/og-image/' + encodeURIComponent(id);
         const html = `<!doctype html><html lang="id"><head>
 <meta charset="utf-8">
-<title>${esc(title)} · Zephyra SMP</title>
+<title>${esc(title)} &middot; Zephyra SMP</title>
 <meta name="description" content="${esc(body)}">
 <meta property="og:type" content="article">
 <meta property="og:title" content="${esc(title)}">
