@@ -29,8 +29,13 @@ export default {
       const id = decodeURIComponent(postMatch[1]);
       const post = await fetchPost(id);
       // Fetch the SPA shell
-      const assetRes = await env.ASSETS.fetch(new Request(origin + '/index.html', request));
+      const assetRes = await env.ASSETS.fetch(origin + '/index.html');
       let html = await assetRes.text();
+      if (!html) {
+        // fallback: fetch directly
+        const r2 = await fetch(origin + '/index.html');
+        html = await r2.text();
+      }
       if (post && post.title) {
         const title = post.title;
         let body = (post.body || '').slice(0, 200);
