@@ -5,7 +5,12 @@ service cloud.firestore {
 
     function admin() {
       return signedIn()
-        && request.auth.token.email in ['hamdandz100@gmail.com'];
+        && request.auth.token.email in ['hamdandz100@gmail.com', 'putraadi980k@gmail.com'];
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if admin();
     }
 
     match /news/{postId} {

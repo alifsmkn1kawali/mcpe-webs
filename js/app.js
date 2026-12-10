@@ -215,11 +215,10 @@ let newsEngine=null;
 function ensureNewsEngine(){
   if(newsEngine)return newsEngine;
   const urls=[
-    '/js/firebase-config.js?v=20261209b',
     'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
     'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js',
     'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js',
-    '/js/news.js?v=20261210h'
+    '/js/news.js?v=20261210j'
   ];
   newsEngine=urls.reduce((chain,src)=>chain.then(()=>new Promise((ok,fail)=>{
     const s=document.createElement('script');
@@ -235,10 +234,23 @@ function ensureNewsEngine(){
   });
   return newsEngine;
 }
-/* Login/logout lewat navbar: engine Firebase baru dimuat saat tombol diklik */
-$('#auth-login-nav')?.addEventListener('click',()=>{
-  ensureNewsEngine().then(()=>{if(typeof window.toggleNavAuth==='function')window.toggleNavAuth()}).catch(()=>{});
+/* Menu profil di navbar: buka/tutup, login, admin, logout (engine dimuat saat perlu) */
+const pfMenu=$('#profile-menu');
+function closeProfileMenu(){if(!pfMenu)return;pfMenu.hidden=true;$('#auth-login-nav')?.setAttribute('aria-expanded','false')}
+$('#auth-login-nav')?.addEventListener('click',e=>{
+  e.stopPropagation();
+  if(!pfMenu)return;
+  const open=pfMenu.hidden;
+  pfMenu.hidden=!open;
+  e.currentTarget.setAttribute('aria-expanded',String(open));
+  if(open)ensureNewsEngine().catch(()=>{});
 });
+document.addEventListener('click',e=>{if(!e.target.closest('.pf'))closeProfileMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeProfileMenu()});
+const pfAction=name=>e=>{e.preventDefault();closeProfileMenu();ensureNewsEngine().then(()=>{if(typeof window[name]==='function')window[name]()}).catch(()=>{})};
+$('#menu-login')?.addEventListener('click',pfAction('loginNav'));
+$('#menu-logout')?.addEventListener('click',pfAction('logoutNav'));
+$('#menu-admin')?.addEventListener('click',pfAction('openAdminPanelNav'));
 function route(){
   const p=pageFromLocation();
   const focus=p==='news'?newsFocusId():'';

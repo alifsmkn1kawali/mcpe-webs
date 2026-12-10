@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="/assets/zephyra-logo.webp?v=20261209b" type="image/webp">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/styles.css?v=20261210h">
+<link rel="stylesheet" href="/css/styles.css?v=20261210j">
 </head>
 <body>
 <div id="gate" aria-label="Memuat"><div><img class="lgi" alt="Zephyra SMP"><div class="ld"><i></i></div><button class="btn" id="enter" type="button" hidden>Ketuk untuk masuk</button></div></div>
@@ -38,7 +38,15 @@
 <div class="dk-top">
 <a class="brand" href="/beranda" aria-label="Zephyra SMP, ke beranda"><img class="lgi" alt="" width="63" height="42"></a>
 <button type="button" class="srvchip" id="srvchip" data-s="wait" aria-label="Status server, ketuk untuk lihat detail"><i aria-hidden="true"></i><b id="chipstxt" aria-live="polite">Cek server</b></button>
-<button type="button" class="btn gold" id="auth-login-nav" aria-label="Login">Login</button>
+<div class="pf">
+<button type="button" class="pf-btn" id="auth-login-nav" aria-label="Akun, login" aria-haspopup="menu" aria-expanded="false"><svg class="pf-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><img id="pf-avatar" alt="" hidden></button>
+<div class="pf-menu" id="profile-menu" role="menu" aria-label="Menu akun" hidden>
+<p class="pf-who" id="profile-who">Guest</p>
+<button type="button" class="pf-item" id="menu-login" role="menuitem">Login dengan Google</button>
+<button type="button" class="pf-item" id="menu-admin" role="menuitem" hidden>Admin panel</button>
+<button type="button" class="pf-item danger" id="menu-logout" role="menuitem" hidden>Logout</button>
+</div>
+</div>
 <button class="snd" id="snd" type="button" aria-pressed="true">
 <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5z"/><path class="wave" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="mute" d="M7 4h1v1H7zm1 1h1v1H8zm1 1h1v1H9zm1 1h1v1h-1zm0-3h1v1h-1zM9 5h1v1H9zM8 6h1v1H8zM7 7h1v1H7z"/></svg>
 <span class="sr snd-t">Suara: ON</span></button>
@@ -46,6 +54,7 @@
 <nav class="links menu nav" aria-label="Menu utama"></nav>
 </div></header>
 <div class="tick" aria-label="Pengumuman"><div id="tk"></div></div>
+<div class="webbar" id="webbar" role="status" hidden><b>Website sedang offline</b><span id="webbar-note">Kami sedang melakukan perbaikan. Coba lagi nanti.</span></div>
 <nav class="tabbar nav" aria-label="Navigasi aplikasi"></nav>
 
 <main>
@@ -101,8 +110,13 @@
 <div class="head"><h2>News Zephyra SMP</h2><p>Informasi, pengumuman, update server, dan kabar terbaru.</p></div>
 <div class="news-auth slab" id="news-auth"><div><b id="auth-name">Guest</b><small id="auth-status">Kamu bisa baca semua news dan komentar.</small></div><div class="auth-actions"><button type="button" class="btn gold" id="open-admin-panel" hidden>Admin panel</button></div></div>
 <dialog class="admin-modal" id="admin-modal" aria-labelledby="admin-modal-title">
-  <div class="admin-modal-head"><div><b id="admin-modal-title">Admin panel</b><small>Buat dan kelola postingan</small></div><button type="button" id="admin-modal-close" aria-label="Tutup">×</button></div>
-  <div class="admin-modal-body"><div class="admin-box" id="admin-news-box">
+  <div class="admin-modal-head"><div><b id="admin-modal-title">Admin panel</b><small>Kelola news dan pengaturan situs</small></div><button type="button" id="admin-modal-close" aria-label="Tutup">×</button></div>
+  <div class="admin-modal-body">
+  <div class="admin-tabs" role="tablist" aria-label="Bagian admin">
+    <button type="button" class="atab on" data-atab="news" role="tab" aria-selected="true">News</button>
+    <button type="button" class="atab" data-atab="site" role="tab" aria-selected="false">Pengaturan Situs</button>
+  </div>
+  <div class="admin-box" id="admin-news-box" data-apanel="news">
   <div class="composer-head"><div><b>Buat postingan</b><small>Gunakan format yang paling cocok untuk kabar server.</small></div></div>
   <form id="news-form">
     <fieldset class="post-types" aria-label="Jenis postingan"><legend>Jenis postingan</legend><label><input type="radio" name="post-type" value="text" checked><span>Berita</span></label><label><input type="radio" name="post-type" value="announcement"><span>Pengumuman</span></label><label><input type="radio" name="post-type" value="image"><span>Gambar</span></label><label><input type="radio" name="post-type" value="poll"><span>Voting</span></label></fieldset>
@@ -114,7 +128,20 @@
   </form>
   <button class="btn gold" id="news-submit" type="submit" form="news-form">Publikasikan</button>
   <p class="vote-status" id="admin-status" role="status"></p>
-</div></div></dialog>
+</div>
+  <div class="admin-box" id="admin-site-box" data-apanel="site" hidden>
+  <div class="composer-head"><div><b>Pengaturan situs</b><small>Ubah alamat server, versi, dan status website.</small></div></div>
+  <form id="site-form" class="site-form">
+    <label>IP Server<input id="site-ip" type="text" maxlength="80" placeholder="contoh: basic-7.mineidhost.com" required></label>
+    <div class="cols"><label>Port Java<input id="site-port" type="text" inputmode="numeric" maxlength="6" placeholder="19178" required></label><label>Port Bedrock<input id="site-bport" type="text" inputmode="numeric" maxlength="6" placeholder="19365" required></label></div>
+    <div class="cols"><label>Versi<input id="site-ver" type="text" maxlength="40" placeholder="Java dan Bedrock"></label><label>Versi Minecraft<input id="site-mc" type="text" maxlength="20" placeholder="1.21"></label></div>
+    <label>Status website<select id="site-status"><option value="online">Online</option><option value="offline">Offline / Maintenance</option></select></label>
+    <label>Pesan maintenance<input id="site-note" type="text" maxlength="160" placeholder="Contoh: Website sedang diperbaiki, coba lagi nanti."></label>
+  </form>
+  <button class="btn gold" id="site-submit" type="submit" form="site-form">Simpan pengaturan</button>
+  <p class="vote-status" id="site-msg" role="status"></p>
+</div>
+</div></dialog>
 <div class="news-board"><div id="public-news" class="news-list"><p class="empty-news">Memuat news...</p></div></div>
 </div></section>
 
@@ -168,8 +195,9 @@
 </dialog>
 
 <!-- Scripts: config -> firebase sdk -> data -> app/ui -> news (urutan penting, semua defer) -->
-<script defer src="/js/data.js?v=20261209b"></script>
-<script defer src="/js/app.js?v=20261210h"></script>
+<script defer src="/js/firebase-config.js?v=20261210j"></script>
+<script defer src="/js/data.js?v=20261210j"></script>
+<script defer src="/js/app.js?v=20261210j"></script>
 </body>
 </html>
 

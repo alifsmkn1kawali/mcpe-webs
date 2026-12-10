@@ -1,5 +1,5 @@
 /* ====== EDIT DATA DI SINI ====== */
-const CFG={name:'Zephyra SMP',ip:'basic-7.mineidhost.com',port:19178,bport:19365,ver:'Java dan Bedrock',mc:'1.21'};
+const CFG={name:'Zephyra SMP',ip:'basic-7.mineidhost.com',port:19178,bport:19365,ver:'Java dan Bedrock',mc:'1.21',webStatus:'online',webNote:''};
 const LINKS={group:'https://chat.whatsapp.com/L22tcaKXXMk5d0KiW17y6i?mode=hq1tcla',channel:'https://whatsapp.com/channel/0029Vb7ZhlM2UPBKWHZaJJ10'};
 /* Kontak owner disimpan tersandi supaya nomor tidak terbaca langsung. Nomor tidak ditampilkan di website. */
 const KONTAK='Mjg0NTc1OTQ4MzgyNg==';
@@ -91,7 +91,8 @@ $$('.lgi').forEach(i=>i.src=LURL);
 $('#h1').innerHTML=CFG.name.split(' ').map((w,wi,a)=>[...w].map((c,i)=>`<span style="--i:${i+wi*7}">${c}</span>`).join('')).join(' ');
 /* IP hanya boleh patah sebelum titik atau titik dua, tidak di tanda hubung */
 const nb=s=>`<i class="nb">${s}</i>`,ipSeg=()=>CFG.ip.replace(/^([^.]+)(\..+)$/,(m,x,y)=>nb(x)+'<wbr>'+nb(y));
-$('#ip').innerHTML=ipSeg();$('#port').textContent=CFG.bport;$('#jip').innerHTML=ipSeg()+'<wbr>'+nb(':'+CFG.port);$('#ver').textContent=CFG.ver;$('#fjip').innerHTML=ipSeg()+'<wbr>'+nb(':'+CFG.port);$('#fbip').innerHTML=ipSeg();$('#fbport').textContent=CFG.bport;$('#mc').textContent=CFG.mc;
+function renderAddr(){$('#ip').innerHTML=ipSeg();$('#port').textContent=CFG.bport;$('#jip').innerHTML=ipSeg()+'<wbr>'+nb(':'+CFG.port);$('#ver').textContent=CFG.ver;$('#fjip').innerHTML=ipSeg()+'<wbr>'+nb(':'+CFG.port);$('#fbip').innerHTML=ipSeg();$('#fbport').textContent=CFG.bport;$('#mc').textContent=CFG.mc}
+renderAddr();
 $('#srvico').outerHTML=pix('server');
 $$('.cpi').forEach(e=>e.innerHTML='<svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M3 0h7v7H8V6h1V1H4v1H3zM0 3h7v7H0zm1 1v5h5V4z" fill-rule="evenodd"/></svg>');
 function toast(t){const e=$('#toast');e.innerHTML=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(CFG.ip+':'+CFG.port,()=>ipSeg()+'<wbr>'+nb(':'+CFG.port)).replace(CFG.ip,ipSeg);e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)}
@@ -133,13 +134,15 @@ const calc=()=>{const d=RANKS[+$('#c2').value].h-RANKS[+$('#c1').value].h;$('#cr
 
 /* ====== tim, join, aturan, fitur ====== */
 $('#staffg').innerHTML=STAFF.map(s=>`<div class="st slab${s[1]==='Best Developer'?' best-dev':''}" style="--c:${s[2]}">${av(s[1]==='Best Developer'?'nabil':s[0])}<h3>${s[0]}</h3><span class="role">${s[1]}</span><p>${s[3]}</p></div>`).join('');
-$('#steps').innerHTML=JOIN.map((j,i)=>`<div class="step slab" data-step="${i}" ${i?'hidden':''}><h3>${pix(i?'devices':'server')}${j[0]}</h3><ol>${j[1].map(t=>`<li>${t.replace('{ip}:{port}.',`<code class="full" data-copy="j"><span>${CFG.ip}</span><wbr><span>:${CFG.port}</span></code>`).replace('{ip}',`<code data-copy="b">${CFG.ip}</code>`).replace('{port}',`<code data-copy="p">${CFG.bport}</code>`)}</li>`).join('')}</ol></div>`).join('');
+function renderSteps(){$('#steps').innerHTML=JOIN.map((j,i)=>`<div class="step slab" data-step="${i}" ${i?'hidden':''}><h3>${pix(i?'devices':'server')}${j[0]}</h3><ol>${j[1].map(t=>`<li>${t.replace('{ip}:{port}.',`<code class="full" data-copy="j"><span>${CFG.ip}</span><wbr><span>:${CFG.port}</span></code>`).replace('{ip}',`<code data-copy="b">${CFG.ip}</code>`).replace('{port}',`<code data-copy="p">${CFG.bport}</code>`)}</li>`).join('')}</ol></div>`).join('')}
+renderSteps();
 $$('[data-j]').forEach(b=>b.onclick=()=>{$$('[data-j]').forEach(x=>x.setAttribute('aria-selected',x==b));$$('[data-step]').forEach(s=>s.hidden=s.dataset.step!=b.dataset.j)});
 $('#rules').innerHTML=RULES.map(g=>`<div class="rg slab"><h3>${pix(g[1])}${g[0]}</h3><ul>${g[2].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
 $('#toxic').textContent=RULE_NOTE;$('#sanksi').textContent=SANKSI;
 $('#ownico').outerHTML=av(STAFF[0][0]);$('#ownname').textContent=`Owner (${OWNER.nama})`;
 $('#faq').innerHTML=FAQ.map(f=>`<details class="job slab"><summary><h3>${f[0]}</h3></summary><div class="body"><p>${f[1]}</p></div></details>`).join('');
-$('#tk').innerHTML=(a=>a+a+a+a)(ANN.map(t=>`<span>${t.replace('{ip}',CFG.ip)}</span>`).join(''));
+function renderTicker(){$('#tk').innerHTML=(a=>a+a+a+a)(ANN.map(t=>`<span>${t.replace('{ip}',CFG.ip)}</span>`).join(''))}
+renderTicker();
 const FI={'Ekonomi':'coin','Crate dan key':'chest','Home dan warp':'home','Item custom':'sword','Java dan Bedrock':'devices','Proteksi area':'shield'};
 $('#feat').innerHTML=FEATS.map(f=>`<div class="ft slab" style="--c:${f[2]}"><span class="well">${pix(FI[f[0]]||'server')}</span><div><h3>${f[0]}${f[1].startsWith('Masih disiapkan')?'<span class="soon">Segera</span>':''}</h3><p>${f[1]}</p></div></div>`).join('');
 const TILES=[['rank','crown','Rank','Member sampai Galaxy'],['join','door','Cara Join','Panduan Java dan Bedrock'],['tim','team','Tim','Staff di balik server'],['news','chest','News','Pengumuman dan informasi terbaru'],['aturan','book','Aturan','Peraturan dan pertanyaan umum']];
@@ -153,6 +156,13 @@ $$('#stats b').forEach(e=>{const to=+e.dataset.to;let t0=null;const f=t=>{t0=t0|
 function setStatus(k,t,n){$('#srv').dataset.s=k;$('#stxt').textContent=t;const c=$('#srvchip');if(c){c.dataset.s=k;const l=$('#chipstxt');if(l)l.textContent=k==='on'?(n==null?'Online':`Online · ${n}`):k==='off'?'Offline':k==='na'?'N/A':'Cek server'}}
 function checkServer(){const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);fetch('https://api.mcsrvstat.us/3/'+CFG.ip+':'+CFG.port,{signal:c.signal}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{if(!d||typeof d.online!='boolean')throw 0;if(!d.online)return setStatus('off','Server sedang offline');const n=d.players&&Number.isFinite(d.players.online)?d.players.online:null;setStatus('on',n===null?'Server online':`Online, ${n} pemain`,n)}).catch(()=>setStatus('na','Status belum bisa dicek')).finally(()=>clearTimeout(to))}
 checkServer();setInterval(()=>{if(!document.hidden)checkServer()},60000);
+
+/* ====== pengaturan situs dari Firestore (dibaca publik, diedit admin) ====== */
+function renderWebStatus(){const bar=$('#webbar'),off=CFG.webStatus==='offline';document.body.classList.toggle('web-offline',off);if(!bar)return;bar.hidden=!off;const note=$('#webbar-note');if(note&&off)note.textContent=CFG.webNote||'Kami sedang melakukan perbaikan. Coba lagi nanti.'}
+function fsFields(fields){const out={};for(const k in fields||{}){const v=fields[k]||{};out[k]=v.stringValue??v.integerValue??v.doubleValue??v.booleanValue??v.timestampValue??''}return out}
+window.getSiteSettings=function(){const cfg=window.ZEPHYRA_FIREBASE_CONFIG||{};if(!cfg.projectId||!cfg.apiKey)return Promise.resolve(null);const url='https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/news/site-settings?key='+cfg.apiKey;return fetch(url,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>d&&d.fields?fsFields(d.fields):null).catch(()=>null)};
+window.applySiteSettings=function(s){if(!s)return;const clean=v=>String(v==null?'':v).replace(/[<>"'&]/g,'').trim();for(const k of ['ip','ver','mc']){const v=clean(s[k]);if(v)CFG[k]=v}for(const k of ['port','bport']){const v=clean(s[k]).replace(/\s+/g,'');if(v)CFG[k]=v}CFG.webStatus=s.webStatus==='offline'?'offline':'online';CFG.webNote=clean(s.webNote);renderAddr();renderSteps();renderTicker();renderWebStatus();checkServer()};
+window.getSiteSettings().then(s=>{if(s)window.applySiteSettings(s)});
 
 /* logo miring mengikuti mouse */
 const st=$('#stage'),lg=$('#logo');st.onmousemove=e=>{if(calm)return;const r=st.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;lg.style.transform=`perspective(800px) rotateY(${x*18}deg) rotateX(${-y*18}deg)`};st.onmouseleave=()=>lg.style.transform='';

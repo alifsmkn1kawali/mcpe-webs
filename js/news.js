@@ -188,9 +188,10 @@ if(!initFirebase())return;if(newsSubscription){newsSubscription();newsSubscripti
 const host=$('#public-news');if(!host)return;
 setNewsTitle(null);
 newsSubscription=fbDb.collection('news').orderBy('createdAt','desc').onSnapshot(snapshot=>{
-if(snapshot.empty){host.innerHTML='<p class="empty-news">Belum ada news.</p>';return}
-host.innerHTML=snapshot.docs.map(newsCardHtml).join('');
-const postMap=new Map(snapshot.docs.map(d=>[d.id,d.data()]));
+const docs=snapshot.docs.filter(d=>d.id!=='site-settings');
+if(!docs.length){host.innerHTML='<p class="empty-news">Belum ada news.</p>';return}
+host.innerHTML=docs.map(newsCardHtml).join('');
+const postMap=new Map(docs.map(d=>[d.id,d.data()]));
 bindNewsCards(postMap);
 const focusId=newsFocusIdFromUrl();
 if(focusId)highlightSharedPost(focusId,postMap,host);
@@ -198,7 +199,17 @@ if(focusId)highlightSharedPost(focusId,postMap,host);
 }
 
 function updateAuthUI(user){currentUser=user||null;const login=$('#auth-login'),logout=$('#auth-logout'),name=$('#auth-name'),status=$('#auth-status'),adminButton=$('#open-admin-panel'),sheetAdmin=$('#sheet-admin');if(login)login.hidden=Boolean(user);if(logout)logout.hidden=!user;if(adminButton)adminButton.hidden=!isAdmin();if(sheetAdmin)sheetAdmin.hidden=!isAdmin();
-const navLogin=$('#auth-login-nav');if(navLogin){navLogin.hidden=false;navLogin.textContent=user?'Logout':'Login';navLogin.setAttribute('aria-label',(user?'Keluar':'Login')+': '+(user?(user.displayName||user.email):'Login'))}if(name)name.innerHTML=user?(authAvatar(user)+' '+escapeHtml(user.displayName||user.email)):'Guest';if(status)status.textContent=user?'Kamu bisa berkomentar dan membalas.':'Kamu bisa baca semua news dan komentar.';if($('#public-news'))loadNews()}
+const navLogin=$('#auth-login-nav');if(navLogin){navLogin.hidden=false;navLogin.setAttribute('aria-label',user?'Akun: '+(user.displayName||user.email):'Akun, login')}
+const pfAvatar=$('#pf-avatar'),pfIco=$('.pf-ico');if(pfAvatar&&pfIco){const url=user&&user.photoURL;pfAvatar.hidden=!url;pfIco.hidden=Boolean(url);if(url)pfAvatar.src=url;else pfAvatar.removeAttribute('src')}
+const who=$('#profile-who');if(who)who.textContent=user?(user.displayName||user.email):'Guest';
+const menuLogin=$('#menu-login'),menuAdmin=$('#menu-admin'),menuLogout=$('#menu-logout');if(menuLogin)menuLogin.hidden=Boolean(user);if(menuAdmin)menuAdmin.hidden=!isAdmin();if(menuLogout)menuLogout.hidden=!user;
+if(name)name.innerHTML=user?(authAvatar(user)+' '+escapeHtml(user.displayName||user.email)):'Guest';if(status)status.textContent=user?'Kamu bisa berkomentar dan membalas.':'Kamu bisa baca semua news dan komentar.';if($('#public-news'))loadNews()}
+
+function switchAdminTab(name){const tab=name==='site'?'site':'news';$$('.atab').forEach(b=>{const on=b.dataset.atab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});$$('[data-apanel]').forEach(p=>p.hidden=p.dataset.apanel!==tab);if(tab==='site')fillSiteForm()}
+async function fillSiteForm(){const s=await (typeof window.getSiteSettings==='function'?window.getSiteSettings():Promise.resolve(null))||{};const set=(id,v)=>{const el=$('#'+id);if(el)el.value=v==null?'':String(v)};set('site-ip',s.ip||CFG.ip);set('site-port',s.port||CFG.port);set('site-bport',s.bport||CFG.bport);set('site-ver',s.ver||CFG.ver);set('site-mc',s.mc||CFG.mc);set('site-status',s.webStatus==='offline'?'offline':'online');set('site-note',s.webNote||'')}
+function openAdminPanel(tab){if(!isAdmin())return toast('Khusus admin');switchAdminTab(tab);const m=$('#admin-modal');if(m&&!m.open)m.showModal()}
+/* dialog admin harus di body agar bisa dibuka dari halaman mana pun (bukan cuma News) */
+const adminModalEl=$('#admin-modal');if(adminModalEl&&adminModalEl.parentElement!==document.body)document.body.appendChild(adminModalEl);
 
 if($('#news-form'))$('#news-form').addEventListener('submit',submitNews);
 $('#news-image-file')?.addEventListener('change',event=>{const file=event.target.files?.[0];if(file)prepareNewsImage(file)});
@@ -206,12 +217,24 @@ $('#comment-modal-close')?.addEventListener('click',()=>$('#comment-modal').clos
 $('#comment-modal-form')?.addEventListener('submit',async e=>{e.preventDefault();if(!currentUser){toast('Login dulu untuk berkomentar');return}if(!activeCommentPostId)return;const input=e.currentTarget.querySelector('[name="comment"]'),text=input.value.trim();if(!text)return;await fbDb.collection('news').doc(activeCommentPostId).collection('comments').add({text,name:currentUser.displayName||currentUser.email,photoURL:currentUser.photoURL||'',uid:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});input.value='';await renderCommentModal(activeCommentPostId)});
 document.querySelectorAll('[name="post-type"]').forEach(radio=>radio.onchange=togglePostFields);
 $('#add-poll-option')?.addEventListener('click',()=>{const box=$('#poll-options'),count=box.querySelectorAll('input').length;if(count>=6)return toast('Maksimal 6 opsi voting');const input=document.createElement('input');input.type='text';input.maxLength=80;input.placeholder=`Opsi ${count+1}`;box.appendChild(input)});
-$('#open-admin-panel')?.addEventListener('click',()=>{if(isAdmin())$('#admin-modal').showModal()});
+$('#open-admin-panel')?.addEventListener('click',()=>openAdminPanel('news'));
 $('#admin-modal-close')?.addEventListener('click',()=>$('#admin-modal').close());
-if($('#sheet-admin'))$('#sheet-admin').onclick=()=>{const d=$('#more-sheet');if(d)d.close();const m=$('#admin-modal');if(m)m.showModal()};
+if($('#sheet-admin'))$('#sheet-admin').onclick=()=>{const d=$('#more-sheet');if(d)d.close();openAdminPanel('news')};
 if($('#auth-login'))$('#auth-login').onclick=loginFirebase;
 if($('#auth-logout'))$('#auth-logout').onclick=logoutFirebase;
-if($('#auth-login-nav')){window.toggleNavAuth=()=>{if(currentUser)logoutFirebase();else loginFirebase()}}
+$$('.atab').forEach(b=>b.onclick=()=>switchAdminTab(b.dataset.atab));
+$('#site-form')?.addEventListener('submit',async e=>{
+e.preventDefault();
+if(!isAdmin())return toast('Khusus admin');
+const msg=$('#site-msg'),btn=$('#site-submit'),val=id=>String($('#'+id)?.value||'').trim();
+const data={ip:val('site-ip'),port:val('site-port'),bport:val('site-bport'),ver:val('site-ver'),mc:val('site-mc'),webStatus:$('#site-status')?.value==='offline'?'offline':'online',webNote:val('site-note'),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+if(!data.ip||!data.port||!data.bport)return toast('IP dan port wajib diisi');
+if(btn)btn.disabled=true;if(msg)msg.textContent='Menyimpan...';
+try{await fbDb.collection('news').doc('site-settings').set(data,{merge:true});if(typeof window.applySiteSettings==='function')window.applySiteSettings(data);if(msg)msg.textContent='Tersimpan. Pengunjung akan melihat perubahan ini.';toast('Pengaturan situs disimpan')}
+catch(error){if(msg)msg.textContent='Gagal menyimpan: '+(error.message||error);toast('Gagal menyimpan pengaturan')}
+finally{if(btn)btn.disabled=false}
+});
+window.loginNav=loginFirebase;window.logoutNav=logoutFirebase;window.openAdminPanelNav=()=>openAdminPanel('site');
 if(fbReady()){initFirebase();if(fbAuth)fbAuth.onAuthStateChanged(updateAuthUI)}
 
 // Boot app setelah semua script (data + app + news) siap
