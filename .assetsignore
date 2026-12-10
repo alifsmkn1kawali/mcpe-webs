@@ -7,6 +7,7 @@ node_modules/
 README.md
 FIREBASE_SETUP.md
 DEPLOY.md
+AGENTS.md
 firebase-firestore.rules
 firebase-storage.rules
 vercel.json
