@@ -197,7 +197,8 @@ if(focusId)highlightSharedPost(focusId,postMap,host);
 },async error=>{if(await recoverFirestoreState(error))return;host.innerHTML='<p class="empty-news">News gagal dimuat: '+escapeHtml(error.message)+'</p>'});
 }
 
-function updateAuthUI(user){currentUser=user||null;const login=$('#auth-login'),logout=$('#auth-logout'),name=$('#auth-name'),status=$('#auth-status'),adminButton=$('#open-admin-panel'),sheetAdmin=$('#sheet-admin');if(login)login.hidden=Boolean(user);if(logout)logout.hidden=!user;if(adminButton)adminButton.hidden=!isAdmin();if(sheetAdmin)sheetAdmin.hidden=!isAdmin();if(name)name.innerHTML=user?(authAvatar(user)+' '+escapeHtml(user.displayName||user.email)):'Guest';if(status)status.textContent=user?'Kamu bisa berkomentar dan membalas.':'Kamu bisa baca semua news dan komentar.';if($('#public-news'))loadNews()}
+function updateAuthUI(user){currentUser=user||null;const login=$('#auth-login'),logout=$('#auth-logout'),name=$('#auth-name'),status=$('#auth-status'),adminButton=$('#open-admin-panel'),sheetAdmin=$('#sheet-admin');if(login)login.hidden=Boolean(user);if(logout)logout.hidden=!user;if(adminButton)adminButton.hidden=!isAdmin();if(sheetAdmin)sheetAdmin.hidden=!isAdmin();
+const navLogin=$('#auth-login-nav');if(navLogin){navLogin.hidden=Boolean(user);navLogin.setAttribute('aria-label',(user?'Keluar':'Login')+': '+(user?(user.displayName||user.email):'Login'))}if(name)name.innerHTML=user?(authAvatar(user)+' '+escapeHtml(user.displayName||user.email)):'Guest';if(status)status.textContent=user?'Kamu bisa berkomentar dan membalas.':'Kamu bisa baca semua news dan komentar.';if($('#public-news'))loadNews()}
 
 if($('#news-form'))$('#news-form').addEventListener('submit',submitNews);
 $('#news-image-file')?.addEventListener('change',event=>{const file=event.target.files?.[0];if(file)prepareNewsImage(file)});
@@ -210,6 +211,7 @@ $('#admin-modal-close')?.addEventListener('click',()=>$('#admin-modal').close())
 if($('#sheet-admin'))$('#sheet-admin').onclick=()=>{const d=$('#more-sheet');if(d)d.close();const m=$('#admin-modal');if(m)m.showModal()};
 if($('#auth-login'))$('#auth-login').onclick=loginFirebase;
 if($('#auth-logout'))$('#auth-logout').onclick=logoutFirebase;
+if($('#auth-login-nav'))$('#auth-login-nav').onclick=()=>{if(currentUser)logoutFirebase();else loginFirebase()};
 if(fbReady()){initFirebase();if(fbAuth)fbAuth.onAuthStateChanged(updateAuthUI)}
 
 // Boot app setelah semua script (data + app + news) siap

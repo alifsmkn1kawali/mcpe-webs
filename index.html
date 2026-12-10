@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="/assets/zephyra-logo.webp?v=20261209b" type="image/webp">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/styles.css?v=20261209e">
+<link rel="stylesheet" href="/css/styles.css?v=20261210f">
 </head>
 <body>
 <div id="gate" aria-label="Memuat"><div><img class="lgi" alt="Zephyra SMP"><div class="ld"><i></i></div><button class="btn" id="enter" type="button" hidden>Ketuk untuk masuk</button></div></div>
@@ -39,6 +39,7 @@
 <a class="brand" href="/beranda" aria-label="Zephyra SMP, ke beranda"><img class="lgi" alt="" width="63" height="42"></a>
 <button type="button" class="srvchip" id="srvchip" data-s="wait" aria-label="Status server, ketuk untuk lihat detail"><i aria-hidden="true"></i><b id="chipstxt" aria-live="polite">Cek server</b></button>
 <button type="button" class="btn dkip" data-copy="j" aria-label="Salin IP Java"><svg width="18" height="18" viewBox="0 0 10 10" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="M3 0h7v7H8V6h1V1H4v1H3zM0 3h7v7H0zm1 1v5h5V4z" fill-rule="evenodd"/></svg><span>Salin IP</span></button>
+<button type="button" class="btn" id="auth-login-nav" hidden aria-label="Login">Login</button>
 <button class="snd" id="snd" type="button" aria-pressed="true">
 <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><path d="M1 4h2v4H1zM3 3h1v6H3zM4 2h1v8H4zM5 1h1v10H5z"/><path class="wave" d="M7 4h1v4H7zM9 2h1v1h1v6h-1v1H9V9h1V3H9z"/><path class="mute" d="M7 4h1v1H7zm1 1h1v1H8zm1 1h1v1H9zm1 1h1v1h-1zm0-3h1v1h-1zM9 5h1v1H9zM8 6h1v1H8zM7 7h1v1H7z"/></svg>
 <span class="sr snd-t">Suara: ON</span></button>
@@ -169,7 +170,7 @@
 
 <!-- Scripts: config -> firebase sdk -> data -> app/ui -> news (urutan penting, semua defer) -->
 <script defer src="/js/data.js?v=20261209b"></script>
-<script defer src="/js/app.js?v=20261209e"></script>
+<script defer src="/js/app.js?v=20261210f"></script>
 </body>
 </html>
 
