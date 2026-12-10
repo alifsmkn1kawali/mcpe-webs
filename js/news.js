@@ -197,7 +197,7 @@ if(focusId)highlightSharedPost(focusId,postMap,host);
 },async error=>{if(await recoverFirestoreState(error))return;host.innerHTML='<p class="empty-news">News gagal dimuat: '+escapeHtml(error.message)+'</p>'});
 }
 
-function updateAuthUI(user){currentUser=user||null;const login=$('#auth-login'),logout=$('#auth-logout'),name=$('#auth-name'),status=$('#auth-status'),adminButton=$('#open-admin-panel');if(login)login.hidden=Boolean(user);if(logout)logout.hidden=!user;if(adminButton)adminButton.hidden=!isAdmin();if(name)name.innerHTML=user?(authAvatar(user)+' '+escapeHtml(user.displayName||user.email)):'Guest';if(status)status.textContent=user?'Kamu bisa berkomentar dan membalas.':'Kamu bisa baca semua news dan komentar.';if($('#public-news'))loadNews()}
+function updateAuthUI(user){currentUser=user||null;const login=$('#auth-login'),logout=$('#auth-logout'),name=$('#auth-name'),status=$('#auth-status'),adminButton=$('#open-admin-panel'),sheetAdmin=$('#sheet-admin');if(login)login.hidden=Boolean(user);if(logout)logout.hidden=!user;if(adminButton)adminButton.hidden=!isAdmin();if(sheetAdmin)sheetAdmin.hidden=!isAdmin();if(name)name.innerHTML=user?(authAvatar(user)+' '+escapeHtml(user.displayName||user.email)):'Guest';if(status)status.textContent=user?'Kamu bisa berkomentar dan membalas.':'Kamu bisa baca semua news dan komentar.';if($('#public-news'))loadNews()}
 
 if($('#news-form'))$('#news-form').addEventListener('submit',submitNews);
 $('#news-image-file')?.addEventListener('change',event=>{const file=event.target.files?.[0];if(file)prepareNewsImage(file)});
@@ -207,6 +207,7 @@ document.querySelectorAll('[name="post-type"]').forEach(radio=>radio.onchange=to
 $('#add-poll-option')?.addEventListener('click',()=>{const box=$('#poll-options'),count=box.querySelectorAll('input').length;if(count>=6)return toast('Maksimal 6 opsi voting');const input=document.createElement('input');input.type='text';input.maxLength=80;input.placeholder=`Opsi ${count+1}`;box.appendChild(input)});
 $('#open-admin-panel')?.addEventListener('click',()=>{if(isAdmin())$('#admin-modal').showModal()});
 $('#admin-modal-close')?.addEventListener('click',()=>$('#admin-modal').close());
+if($('#sheet-admin'))$('#sheet-admin').onclick=()=>{const d=$('#more-sheet');if(d)d.close();const m=$('#admin-modal');if(m)m.showModal()};
 if($('#auth-login'))$('#auth-login').onclick=loginFirebase;
 if($('#auth-logout'))$('#auth-logout').onclick=logoutFirebase;
 if(fbReady()){initFirebase();if(fbAuth)fbAuth.onAuthStateChanged(updateAuthUI)}
