@@ -219,7 +219,7 @@ function ensureNewsEngine(){
     'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js',
     'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js',
     'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js',
-    '/js/news.js?v=20261209e'
+    '/js/news.js?v=20261210h'
   ];
   newsEngine=urls.reduce((chain,src)=>chain.then(()=>new Promise((ok,fail)=>{
     const s=document.createElement('script');
@@ -235,6 +235,10 @@ function ensureNewsEngine(){
   });
   return newsEngine;
 }
+/* Login/logout lewat navbar: engine Firebase baru dimuat saat tombol diklik */
+$('#auth-login-nav')?.addEventListener('click',()=>{
+  ensureNewsEngine().then(()=>{if(typeof window.toggleNavAuth==='function')window.toggleNavAuth()}).catch(()=>{});
+});
 function route(){
   const p=pageFromLocation();
   const focus=p==='news'?newsFocusId():'';
